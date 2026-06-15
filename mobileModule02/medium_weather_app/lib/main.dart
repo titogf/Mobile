@@ -68,7 +68,7 @@ class _WeatherHomePageState extends State<WeatherHomePage>
 
     if (!serviceEnabled) {
       setState(() {
-        selectedLocation = 'Geolocalitation is not available, please enable it in your App settings';;
+        selectedLocation = 'Geolocalitation is not available, please enable it in your App settings';
       });
       return;
     }
@@ -81,7 +81,7 @@ class _WeatherHomePageState extends State<WeatherHomePage>
 
     if (permission == LocationPermission.denied) {
       setState(() {
-        selectedLocation = 'Geolocalitation is not available, please enable it in your App settings';;
+        selectedLocation = 'Geolocalitation is not available, please enable it in your App settings';
       });
       return;
     }
@@ -97,7 +97,7 @@ class _WeatherHomePageState extends State<WeatherHomePage>
 
     setState(() {
       selectedLocation =
-          '${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}';
+          '${position.latitude.toStringAsFixed(6)} ${position.longitude.toStringAsFixed(6)}';
     });
   }
   Color getTextColor() {
