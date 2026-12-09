@@ -169,7 +169,7 @@ class _MyAppState extends State<MyApp> {
                             ),
                           ),
                           onPressed: () {
-                            print('button pressed: $buttonText');
+                            debugPrint('button pressed: $buttonText');
                             buttonPressed(buttonText);
                           },
                           child: Text(

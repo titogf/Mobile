@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
 
               ElevatedButton(
                 onPressed: () {
-                  print('Button pressed');
+                  debugPrint('button pressed');
                 },
                 child: const Text('Click me'),
               ),

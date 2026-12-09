@@ -124,7 +124,7 @@ class MyApp extends StatelessWidget {
                             ),
                           ),
                           onPressed: () {
-                            print('button pressed :$buttonText');
+                            debugPrint('button pressed: $buttonText');
                           },
                           child: Text(
                             buttonText,

@@ -66,11 +66,11 @@ class _WeatherHomePageState extends State<WeatherHomePage>
   }
 
   void searchCity(String city) {
-    print('Search city: $city');
+    debugPrint('Search city: $city');
   }
 
   void useGeolocation() {
-    print('Use geolocation');
+    debugPrint('Use geolocation');
   }
 
   @override
