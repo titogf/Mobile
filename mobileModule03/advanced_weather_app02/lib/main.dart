@@ -6,6 +6,7 @@ import 'services/geocoding_service.dart';
 import 'services/geolocation_service.dart';
 import 'services/weather_service.dart';
 import 'widgets/suggestion_list.dart';
+import 'widgets/weather_condition_icon.dart';
 
 void main() {
   runApp(const WeatherApp());
@@ -89,8 +90,9 @@ class _WeatherHomePageState extends State<WeatherHomePage>
       isLoadingSuggestions = true;
     });
 
-    final List<CitySuggestion> results =
-        await geocodingService.searchCities(query);
+    final List<CitySuggestion> results = await geocodingService.searchCities(
+      query,
+    );
 
     setState(() {
       suggestions = results;
@@ -105,12 +107,14 @@ class _WeatherHomePageState extends State<WeatherHomePage>
       suggestions = [];
     });
 
-    final List<CitySuggestion> results =
-        await geocodingService.searchCities(cityName);
+    final List<CitySuggestion> results = await geocodingService.searchCities(
+      cityName,
+    );
 
     if (results.isEmpty) {
       setState(() {
-        errorMessage = 'Could not find any result for the supplied address or coordinates';
+        errorMessage =
+            'Could not find any result for the supplied address or coordinates';
         weatherData = null;
       });
       return;
@@ -128,20 +132,23 @@ class _WeatherHomePageState extends State<WeatherHomePage>
       suggestions = [];
     });
 
-    final WeatherData? data =
-        await weatherService.fetchWeather(city.latitude, city.longitude);
+    final WeatherData? data = await weatherService.fetchWeather(
+      city.latitude,
+      city.longitude,
+    );
 
     setState(() {
       weatherData = data;
       if (data == null) {
-        errorMessage = 'The service connection is lost, please check your internet connection or try again later';
+        errorMessage =
+            'The service connection is lost, please check your internet connection or try again later';
       }
     });
   }
 
   Future<void> useGeolocation() async {
-    final GeolocationResult result =
-        await geolocationService.getCurrentCoordinates();
+    final GeolocationResult result = await geolocationService
+        .getCurrentCoordinates();
 
     if (!result.success) {
       setState(() {
@@ -151,16 +158,14 @@ class _WeatherHomePageState extends State<WeatherHomePage>
       return;
     }
 
-    final CitySuggestion? city =
-        await geocodingService.reverseGeocode(
+    final CitySuggestion? city = await geocodingService.reverseGeocode(
       result.latitude!,
       result.longitude!,
     );
 
     setState(() {
       if (city != null) {
-        locationName =
-            '${city.name}, ${city.region}, ${city.country}';
+        locationName = '${city.name}, ${city.region}, ${city.country}';
       } else {
         locationName =
             '${result.latitude!.toStringAsFixed(6)} '
@@ -171,8 +176,7 @@ class _WeatherHomePageState extends State<WeatherHomePage>
       suggestions = [];
     });
 
-    final WeatherData? data =
-        await weatherService.fetchWeather(
+    final WeatherData? data = await weatherService.fetchWeather(
       result.latitude!,
       result.longitude!,
     );
@@ -181,7 +185,8 @@ class _WeatherHomePageState extends State<WeatherHomePage>
       weatherData = data;
 
       if (data == null) {
-        errorMessage = 'The service connection is lost, please check your internet connection or try again later';
+        errorMessage =
+            'The service connection is lost, please check your internet connection or try again later';
       }
     });
   }
@@ -242,10 +247,9 @@ class _WeatherHomePageState extends State<WeatherHomePage>
                   ],
                 ),
                 const SizedBox(height: 18),
-                Icon(
-                  _weatherIconFor(current.weatherCode),
+                WeatherConditionIcon(
+                  weatherCode: current.weatherCode,
                   size: 78,
-                  color: const Color(0xFFFFD166),
                 ),
                 const SizedBox(height: 2),
                 Row(
@@ -325,20 +329,6 @@ class _WeatherHomePageState extends State<WeatherHomePage>
     );
   }
 
-  IconData _weatherIconFor(int code) {
-    if (code == 0) return Icons.sunny;
-    if (code == 1) return Icons.wb_sunny_outlined;
-    if (code == 2) return Icons.cloud_queue;
-    if (code == 3 || code == 45 || code == 48) return Icons.cloud;
-    if (code >= 51 && code <= 67) return Icons.grain;
-    if (code >= 71 && code <= 77 || code == 85 || code == 86) {
-      return Icons.ac_unit;
-    }
-    if (code >= 80 && code <= 82) return Icons.umbrella;
-    if (code >= 95) return Icons.thunderstorm;
-    return Icons.cloud_outlined;
-  }
-
   Widget buildTodayPage() {
     if (errorMessage.isNotEmpty) {
       return Center(
@@ -380,6 +370,14 @@ class _WeatherHomePageState extends State<WeatherHomePage>
                   ),
                 ),
                 Expanded(
+                  flex: 1,
+                  child: Text(
+                    'Weather',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Expanded(
                   flex: 2,
                   child: Text(
                     'Temp',
@@ -405,14 +403,17 @@ class _WeatherHomePageState extends State<WeatherHomePage>
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: Row(
             children: [
+              Expanded(flex: 2, child: Text(hour.time)),
               Expanded(
-                flex: 2,
-                child: Text(hour.time),
+                flex: 1,
+                child: Center(
+                  child: WeatherConditionIcon(
+                    weatherCode: hour.weatherCode,
+                    size: 26,
+                  ),
+                ),
               ),
-              Expanded(
-                flex: 2,
-                child: Text('${hour.temperature} °C'),
-              ),
+              Expanded(flex: 2, child: Text('${hour.temperature} °C')),
               Expanded(
                 flex: 2,
                 child: Align(
@@ -500,18 +501,9 @@ class _WeatherHomePageState extends State<WeatherHomePage>
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: Row(
             children: [
-              Expanded(
-                flex: 2,
-                child: Text(day.date),
-              ),
-              Expanded(
-                flex: 1,
-                child: Text('${day.minTemperature}°'),
-              ),
-              Expanded(
-                flex: 1,
-                child: Text('${day.maxTemperature}°'),
-              ),
+              Expanded(flex: 2, child: Text(day.date)),
+              Expanded(flex: 1, child: Text('${day.minTemperature}°')),
+              Expanded(flex: 1, child: Text('${day.maxTemperature}°')),
               Expanded(
                 flex: 2,
                 child: Align(
@@ -531,10 +523,7 @@ class _WeatherHomePageState extends State<WeatherHomePage>
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/images/background.jpg',
-          fit: BoxFit.cover,
-        ),
+        Image.asset('assets/images/background.jpg', fit: BoxFit.cover),
         Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
@@ -569,14 +558,9 @@ class _WeatherHomePageState extends State<WeatherHomePage>
             surfaceTintColor: Colors.transparent,
             elevation: 0,
           ),
-          body: Column(
+          body: Stack(
             children: [
-              SuggestionList(
-                isLoading: isLoadingSuggestions,
-                suggestions: suggestions,
-                onCitySelected: selectCity,
-              ),
-              Expanded(
+              Positioned.fill(
                 child: TabBarView(
                   controller: _tabController,
                   children: [
@@ -586,6 +570,17 @@ class _WeatherHomePageState extends State<WeatherHomePage>
                   ],
                 ),
               ),
+              if (isLoadingSuggestions || suggestions.isNotEmpty)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SuggestionList(
+                    isLoading: isLoadingSuggestions,
+                    suggestions: suggestions,
+                    onCitySelected: selectCity,
+                  ),
+                ),
             ],
           ),
           bottomNavigationBar: BottomAppBar(

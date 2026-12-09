@@ -17,12 +17,14 @@ class HourlyWeather {
   final String temperature;
   final String description;
   final String windSpeed;
+  final int weatherCode;
 
   HourlyWeather({
     required this.time,
     required this.temperature,
     required this.description,
     required this.windSpeed,
+    required this.weatherCode,
   });
 }
 
