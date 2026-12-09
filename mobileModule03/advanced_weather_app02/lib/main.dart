@@ -201,16 +201,142 @@ class _WeatherHomePageState extends State<WeatherHomePage>
       return const Center(child: Text('Loading weather...'));
     }
 
-    return Center(
-      child: Text(
-        '$locationName\n\n'
-        'Temperature: ${weatherData!.current.temperature} °C\n'
-        'Weather: ${weatherData!.current.description}\n'
-        'Wind speed: ${weatherData!.current.windSpeed} km/h',
-        style: const TextStyle(fontSize: 24),
-        textAlign: TextAlign.center,
+    final CurrentWeather current = weatherData!.current;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
+            decoration: BoxDecoration(
+              color: const Color.fromARGB(190, 0, 0, 0),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: Colors.white24),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 20,
+                      color: Colors.white70,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        locationName,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Icon(
+                  _weatherIconFor(current.weatherCode),
+                  size: 78,
+                  color: const Color(0xFFFFD166),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      current.temperature,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 64,
+                        height: 1.05,
+                        fontWeight: FontWeight.w300,
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        '°C',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  current.description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Divider(color: Colors.white24, height: 1),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.air,
+                      color: Colors.lightBlueAccent,
+                      size: 24,
+                    ),
+                    const SizedBox(width: 9),
+                    const Text(
+                      'Wind',
+                      style: TextStyle(color: Colors.white70, fontSize: 16),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      '${current.windSpeed} km/h',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Location data © OpenStreetMap contributors',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white54, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
+  }
+
+  IconData _weatherIconFor(int code) {
+    if (code == 0) return Icons.sunny;
+    if (code == 1) return Icons.wb_sunny_outlined;
+    if (code == 2) return Icons.cloud_queue;
+    if (code == 3 || code == 45 || code == 48) return Icons.cloud;
+    if (code >= 51 && code <= 67) return Icons.grain;
+    if (code >= 71 && code <= 77 || code == 85 || code == 86) {
+      return Icons.ac_unit;
+    }
+    if (code >= 80 && code <= 82) return Icons.umbrella;
+    if (code >= 95) return Icons.thunderstorm;
+    return Icons.cloud_outlined;
   }
 
   Widget buildTodayPage() {

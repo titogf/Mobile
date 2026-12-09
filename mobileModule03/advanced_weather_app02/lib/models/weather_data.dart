@@ -2,11 +2,13 @@ class CurrentWeather {
   final String temperature;
   final String description;
   final String windSpeed;
+  final int weatherCode;
 
   CurrentWeather({
     required this.temperature,
     required this.description,
     required this.windSpeed,
+    required this.weatherCode,
   });
 }
 

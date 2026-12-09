@@ -34,6 +34,7 @@ class WeatherService {
         temperature: current['temperature_2m'].toString(),
         description: getWeatherDescription(current['weather_code']),
         windSpeed: current['wind_speed_10m'].toString(),
+        weatherCode: (current['weather_code'] as num).toInt(),
       );
 
       final List<HourlyWeather> hourlyWeather = [];
